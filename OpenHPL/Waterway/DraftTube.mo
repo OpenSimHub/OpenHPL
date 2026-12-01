@@ -2,6 +2,7 @@ within OpenHPL.Waterway;
 model DraftTube "Model of a draft tube for reaction turbines"
   outer Data data "Using standard data set";
   extends OpenHPL.Icons.DraftTube;
+  extends OpenHPL.Interfaces.TwoContacts;
   extends Types.FrictionSpec(final D_h = D_);
   import Modelica.Constants.pi;
   parameter Types.DraftTube DraftTubeType = OpenHPL.Types.DraftTube.ConicalDiffuser "Types of draft tube" annotation (
@@ -22,7 +23,6 @@ model DraftTube "Model of a draft tube for reaction turbines"
     Dialog(group = "Geometry", enable=use_A));
   parameter SI.Area A_o = 19.46 "Area of the outlet side" annotation (
     Dialog(group = "Geometry", enable=use_A));
-
   parameter SI.Length L_m = 4 "Length of main section (Moody spreading pipe)" annotation (
     Dialog(group = "Geometry",enable=DraftTubeType == OpenHPL.Types.DraftTube.MoodySpreadingPipe));
   parameter SI.Length L_b = 3 "Length of branch section (Moody spreading pipe)" annotation (
@@ -41,11 +41,13 @@ model DraftTube "Model of a draft tube for reaction turbines"
   // parameter Boolean TempUse = data.TempUse "If checked - the water temperature is not constant" annotation (Dialog(group = "Initialization"));
   // parameter SI.Temperature T_0 = data.T_0 "Initial water temperature in the pipe" annotation (Dialog(group = "Initialization", enable = TempUse));
 
-
   protected
   parameter SI.Diameter D_ = if use_A then sqrt(2 * (A_i + A_o) / pi) else 0.5 * (D_i_ + D_o_) "Average diameter";
   parameter SI.Area A_ = if use_A then (A_i + A_o) / 2 else (0.5 * (D_i_ + D_o_)) ^ 2 * pi / 4 "Average cross-section area of conical diffuser";
+  parameter SI.Diameter D_i_ = if use_A then sqrt(4 * A_i / pi) else D_i;
+  parameter SI.Diameter D_o_ = if use_A then sqrt(4 * A_o / pi) else D_o;
 
+  public
   /* variables */
   SI.Mass m "Mass of water inside conical diffuser";
   SI.Mass m_m "Mass of water inside Main section Moody spreading pipes";
@@ -78,16 +80,9 @@ model DraftTube "Model of a draft tube for reaction turbines"
   SI.VolumeFlowRate Vdot_b "Volume flow rate for Branch section of Moody spreading pipes";
 
   Real cos_theta = H / L "Slope ratio for conical diffuser";
-  Real cos_theta_moody = cos(Modelica.Units.Conversions.from_deg(
-                                                     theta_moody)) "Calculating cos_theta_moody";
-  Real cos_theta_moody_by_2 = cos(Modelica.Units.Conversions.from_deg(
-                                                          theta_moody/2)) "Calculating cos_theta_moody_by_2";
+  Real cos_theta_moody = cos(Modelica.Units.Conversions.from_deg(theta_moody)) "Calculating cos_theta_moody";
+  Real cos_theta_moody_by_2 = cos(Modelica.Units.Conversions.from_deg(theta_moody/2)) "Calculating cos_theta_moody_by_2";
 
- // connectors
-  extends OpenHPL.Interfaces.TwoContacts;
-protected
-  parameter SI.Diameter D_i_ = if use_A then sqrt(4 * A_i / pi) else D_i;
-  parameter SI.Diameter D_o_ = if use_A then sqrt(4 * A_o / pi) else D_o;
 initial equation
   if SteadyState then
     der(M) = 0;
