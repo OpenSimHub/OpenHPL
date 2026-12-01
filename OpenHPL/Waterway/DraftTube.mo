@@ -43,8 +43,8 @@ model DraftTube "Model of a draft tube for reaction turbines"
 
 
   protected
-  parameter SI.Diameter D_ = if use_A then sqrt(4 * A_ / pi) else 0.5 * (D_i_ + D_o_) "Average diameter";
-  parameter SI.Area A_ = if use_A then (A_i + A_o) / 2 else D_ ^ 2 * pi / 4 "Average cross-section area of conical diffuser";
+  parameter SI.Diameter D_ = if use_A then sqrt(2 * (A_i + A_o) / pi) else 0.5 * (D_i_ + D_o_) "Average diameter";
+  parameter SI.Area A_ = if use_A then (A_i + A_o) / 2 else (0.5 * (D_i_ + D_o_)) ^ 2 * pi / 4 "Average cross-section area of conical diffuser";
 
   /* variables */
   SI.Mass m "Mass of water inside conical diffuser";

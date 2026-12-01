@@ -39,9 +39,9 @@ model Pipe "Model of a pipe"
 protected
     parameter SI.Diameter D_i_ = if use_A then sqrt(4 * A_i / C.pi) else D_i "Equivalent inlet diameter";
     parameter SI.Diameter D_o_ = if use_A then sqrt(4 * A_o / C.pi) else D_o "Equivalent outlet diameter";
-    parameter SI.Diameter D_ = if use_A then sqrt(4 * A_ / C.pi) else (D_i_ + D_o_) / 2 "Average diameter";
+    parameter SI.Diameter D_ = if use_A then sqrt(2 * (A_i + A_o) / C.pi) else (D_i_ + D_o_) / 2 "Average diameter";
 
-    parameter SI.Area A_ = if use_A then (A_i + A_o) / 2 else D_^2 * C.pi / 4 "Average cross-sectional area";
+    parameter SI.Area A_ = if use_A then (A_i + A_o) / 2 else ((D_i_ + D_o_) / 2)^2 * C.pi / 4 "Average cross-sectional area";
     parameter Real delta=2*(D_i_-D_o_)/(D_i_+D_o_) "Contraction factor";
     parameter Real cf=1+2*delta^2 "Conical pipe function";
     parameter Real cos_theta = H / L "Slope ratio";
